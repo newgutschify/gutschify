@@ -1,159 +1,200 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import {
+  signInWithEmailAndPassword,
+  onAuthStateChanged,
+  signOut,
+} from "firebase/auth";
+import {
+  doc,
+  getDoc,
+  setDoc,
+  getDocs,
+  collection,
+  serverTimestamp,
+} from "firebase/firestore";
+import { auth, db } from "@/lib/firebase";
 
-export default function AdminLogin() {
+export default function AdminLoginPage() {
+  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [secretKey, setSecretKey] = useState("");
+  const [showPass, setShowPass] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const router = useRouter();
+  const [checkingSession, setCheckingSession] = useState(true);
 
-  const handleLogin = (e) => {
+  // Agar user pehle se logged in aur active hai toh seedha dashboard bhej do
+  useEffect(() => {
+    const unsub = onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        try {
+          const userSnap = await getDoc(doc(db, "admin_users", user.uid));
+          if (userSnap.exists() && userSnap.data().status !== "disabled") {
+            router.replace("/admin/dashboard");
+            return;
+          }
+        } catch (err) {
+          console.error("Session check error:", err);
+        }
+      }
+      setCheckingSession(false);
+    });
+
+    return () => unsub();
+  }, [router]);
+
+  const handleLogin = async (e) => {
     e.preventDefault();
     setError("");
     setLoading(true);
 
-    if (secretKey !== "GUTSCHIFY TEAM") {
-      setError("❌ Secret Key ghalat hai. Aap team member nahi hain!");
+    try {
+      const cred = await signInWithEmailAndPassword(
+        auth,
+        email.trim(),
+        password
+      );
+      const user = cred.user;
+      const userRef = doc(db, "admin_users", user.uid);
+      const userSnap = await getDoc(userRef);
+
+      if (userSnap.exists()) {
+        const userData = userSnap.data();
+        if (userData.status === "disabled") {
+          await signOut(auth);
+          setError("Ihr Zugang wurde vom Administrator deaktiviert.");
+          setLoading(false);
+          return;
+        }
+        router.push("/admin/dashboard");
+        return;
+      }
+
+      // First-time setup: Agar admin_users collection bilkul khali ho toh
+      // pehle login karne wale owner ko automatically Super Admin bana do
+      const allUsersSnap = await getDocs(collection(db, "admin_users"));
+      if (allUsersSnap.empty) {
+        await setDoc(userRef, {
+          uid: user.uid,
+          name: "Main Admin",
+          email: user.email,
+          role: "admin",
+          status: "active",
+          created_by: "system",
+          created_at: serverTimestamp(),
+        });
+        router.push("/admin/dashboard");
+        return;
+      }
+
+      // Agar admin_users mein record nahi hai toh block kar do
+      await signOut(auth);
+      setError("Kein gültiger Admin- oder Collaborator-Zugang gefunden.");
+    } catch (err) {
+      console.error("Login error:", err);
+      if (
+        err.code === "auth/invalid-credential" ||
+        err.code === "auth/wrong-password" ||
+        err.code === "auth/user-not-found"
+      ) {
+        setError("E-Mail oder Passwort ist falsch.");
+      } else if (err.code === "auth/too-many-requests") {
+        setError("Zu viele Versuche. Bitte kurz warten und erneut versuchen.");
+      } else {
+        setError("Anmeldung fehlgeschlagen: " + (err.message || "Unbekannter Fehler"));
+      }
+    } finally {
       setLoading(false);
-      return;
     }
-
-    const isSuperAdmin = email === "Umair@developer.com" && password === "Arooj7896001";
-    const isNormalAdmin = email === "info@shahzaibexpert.pro" && password === "Shahzain7896001";
-
-    if (isSuperAdmin || isNormalAdmin) {
-      localStorage.setItem("admin_logged_in", "true");
-      localStorage.setItem("admin_email", email);
-      
-      alert(`✅ Welcome ${isSuperAdmin ? "Super Admin (Umair)" : "Admin (Shahzaib)"}!`);
-      router.push("/admin/dashboard");
-    } else {
-      setError("❌ Email ya Password ghalat hai.");
-    }
-    
-    setLoading(false);
   };
 
+  if (checkingSession) {
+    return (
+      <div className="min-h-screen bg-[#f4f6f9] flex items-center justify-center">
+        <div className="text-center space-y-2">
+          <div className="w-10 h-10 mx-auto rounded-xl bg-[#0b1f38] text-[#ff6b00] font-black text-xl flex items-center justify-center animate-pulse">
+            %
+          </div>
+          <p className="text-sm font-bold text-[#0b1f38]">Sitzung wird geprüft...</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-200 flex items-center justify-center p-4">
-      {/* Modern Login Card */}
-      <div className="bg-white w-full max-w-md rounded-[1.5rem] shadow-[0_20px_50px_rgba(11,31,56,0.1)] overflow-hidden transform transition-all duration-300">
-        
-        {/* Header - Gutschify Theme */}
-        <div className="bg-[#0b1f38] p-10 text-center relative overflow-hidden">
-          {/* Background subtle decoration */}
-          <div className="absolute top-0 right-0 -mr-8 -mt-8 w-32 h-32 rounded-full bg-white opacity-5"></div>
-          
-          <div className="flex justify-center items-center gap-3 mb-3 relative z-10">
-            {/* Logo Icon */}
-            <div className="bg-gradient-to-tr from-[#ff6b00] to-[#ff8c00] text-white font-black text-2xl rounded-xl w-12 h-12 flex items-center justify-center shadow-lg">
+    <div className="min-h-screen bg-gradient-to-br from-slate-100 to-slate-200 flex items-center justify-center p-4 font-sans">
+      <div className="bg-white w-full max-w-md rounded-3xl shadow-2xl border border-slate-200/70 overflow-hidden">
+        {/* Header */}
+        <div className="bg-[#0b1f38] p-8 text-center relative overflow-hidden">
+          <div className="absolute -right-8 -top-8 w-28 h-28 rounded-full bg-white/5" />
+          <div className="flex justify-center items-center gap-3 mb-2 relative z-10">
+            <div className="bg-[#ff6b00] text-white font-black text-2xl rounded-xl w-11 h-11 flex items-center justify-center shadow-lg">
               %
             </div>
-            {/* Logo Text */}
-            <h1 className="text-4xl font-extrabold text-white tracking-tight">
+            <h1 className="text-3xl font-black text-white tracking-tight">
               Gutschify
             </h1>
           </div>
-          <p className="text-blue-200 text-sm font-medium tracking-wide">SECURE ADMIN PORTAL</p>
+          <p className="text-slate-300 text-xs font-semibold tracking-wider uppercase">
+            Admin & Collaborator Login
+          </p>
         </div>
 
-        {/* Form Section */}
-        <div className="p-8 sm:p-10">
+        {/* Form */}
+        <div className="p-7 sm:p-8">
           {error && (
-            <div className="bg-red-50 text-red-600 p-4 rounded-xl text-sm mb-6 text-center border border-red-200 font-medium flex items-center justify-center gap-2">
-              <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd"></path></svg>
+            <div className="bg-red-50 border border-red-200 text-red-700 text-xs sm:text-sm font-semibold px-4 py-3 rounded-xl mb-5">
               {error}
             </div>
           )}
 
-          <form onSubmit={handleLogin} className="space-y-6">
-            {/* Email Field */}
+          <form onSubmit={handleLogin} className="space-y-5">
             <div>
-              <label className="block text-sm font-bold text-gray-800 mb-2">
-                Admin Email
+              <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                E-Mail-Adresse
               </label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                  <svg className="h-5 w-5 text-[#ff6b00]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                  </svg>
-                </div>
-                <input
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="admin@domain.com"
-                  className="w-full pl-11 pr-4 py-3.5 bg-gray-50 text-gray-900 placeholder-gray-500 font-medium rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#ff6b00] focus:border-transparent transition-all shadow-sm"
-                />
-              </div>
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="name@gutschify.de"
+                className="w-full px-4 py-3 bg-slate-50 text-[#0b1f38] text-sm font-medium rounded-xl border border-slate-200 outline-none focus:bg-white focus:border-[#ff6b00] focus:ring-2 focus:ring-[#ff6b00]/20 transition"
+              />
             </div>
 
-            {/* Password Field */}
             <div>
-              <label className="block text-sm font-bold text-gray-800 mb-2">
-                Password
+              <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                Passwort
               </label>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                  <svg className="h-5 w-5 text-[#ff6b00]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                  </svg>
-                </div>
                 <input
-                  type="password"
+                  type={showPass ? "text" : "password"}
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full pl-11 pr-4 py-3.5 bg-gray-50 text-gray-900 placeholder-gray-500 font-medium rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#ff6b00] focus:border-transparent transition-all shadow-sm"
+                  className="w-full px-4 py-3 pr-20 bg-slate-50 text-[#0b1f38] text-sm font-medium rounded-xl border border-slate-200 outline-none focus:bg-white focus:border-[#ff6b00] focus:ring-2 focus:ring-[#ff6b00]/20 transition"
                 />
+                <button
+                  type="button"
+                  onClick={() => setShowPass((p) => !p)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500 hover:text-[#0b1f38]"
+                >
+                  {showPass ? "Verbergen" : "Anzeigen"}
+                </button>
               </div>
             </div>
 
-            {/* Secret Security Key Field */}
-            <div>
-              <label className="block text-sm font-bold text-gray-800 mb-2">
-                Team Security Key
-              </label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                  <svg className="h-5 w-5 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
-                  </svg>
-                </div>
-                <input
-                  type="password"
-                  required
-                  value={secretKey}
-                  onChange={(e) => setSecretKey(e.target.value)}
-                  placeholder="Enter Secret Key"
-                  className="w-full pl-11 pr-4 py-3.5 bg-gray-50 text-gray-900 placeholder-gray-500 font-medium rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#ff6b00] focus:border-transparent transition-all shadow-sm"
-                />
-              </div>
-            </div>
-
-            {/* Login Button */}
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-gradient-to-r from-[#ff6b00] to-[#ff8c00] hover:from-[#e66000] hover:to-[#ff7b00] text-white font-bold text-lg py-4 rounded-xl transition-all duration-300 transform hover:-translate-y-1 hover:shadow-xl mt-2 flex justify-center items-center gap-2"
+              className="w-full bg-[#ff6b00] hover:bg-[#e66000] text-white font-bold text-sm py-3.5 rounded-xl transition shadow-lg shadow-orange-500/20 disabled:opacity-60"
             >
-              {loading ? (
-                <>
-                  <svg className="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                  </svg>
-                  Authenticating...
-                </>
-              ) : (
-                "Secure Login"
-              )}
+              {loading ? "Wird angemeldet..." : "Sicher anmelden"}
             </button>
           </form>
         </div>
