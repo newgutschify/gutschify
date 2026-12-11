@@ -170,7 +170,7 @@ export default function Footer() {
 
           <div>
             <h4 className="text-white font-bold mb-4 tracking-wide text-sm">
-              Service
+              Service &amp; Rechtliches
             </h4>
             <ul className="space-y-3 text-sm text-gray-400">
               <li>
@@ -184,8 +184,29 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/agb" className="hover:text-[#ff6b00] transition">
+                  AGB
+                </Link>
+              </li>
+              <li>
                 <Link href="/datenschutz" className="hover:text-[#ff6b00] transition">
                   Datenschutz
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/cookie-richtlinie"
+                  className="hover:text-[#ff6b00] transition"
+                >
+                  Cookie-Richtlinie
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/affiliate-hinweis"
+                  className="hover:text-[#ff6b00] transition"
+                >
+                  Affiliate-Hinweis
                 </Link>
               </li>
               <li>
@@ -213,7 +234,7 @@ export default function Footer() {
                 </svg>
               </a>
               <a
-                href="https://instagram.com"
+                href="https://www.instagram.com/gutschify/"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Instagram"
@@ -235,7 +256,7 @@ export default function Footer() {
                 </svg>
               </a>
               <a
-                href="https://pinterest.com"
+                href="https://www.pinterest.com/Gutschify/"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Pinterest"
@@ -253,13 +274,27 @@ export default function Footer() {
       <div className="bg-[#081628] border-t border-white/5 py-5 px-4 sm:px-8">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-gray-500 font-medium">
           <p>© 2026 Gutschify.de - Alle Rechte vorbehalten.</p>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2">
             <Link href="/agb" className="hover:text-gray-300 transition">
               AGB
             </Link>
             <span>|</span>
             <Link href="/datenschutz" className="hover:text-gray-300 transition">
               Datenschutz
+            </Link>
+            <span>|</span>
+            <Link
+              href="/cookie-richtlinie"
+              className="hover:text-gray-300 transition"
+            >
+              Cookie-Richtlinie
+            </Link>
+            <span>|</span>
+            <Link
+              href="/affiliate-hinweis"
+              className="hover:text-gray-300 transition"
+            >
+              Affiliate-Hinweis
             </Link>
             <span>|</span>
             <Link href="/impressum" className="hover:text-gray-300 transition">
