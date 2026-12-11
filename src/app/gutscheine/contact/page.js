@@ -1,1 +1,1 @@
-export { default } from "../geschaeft/kontakt/page";
+export { default } from "../kontakt/page";
