@@ -67,7 +67,6 @@ export default function AboutPage() {
 
   return (
     <div className="bg-[#f4f6f9] text-[#0b1f38] pb-16">
-      {/* Hero Header */}
       <section className="bg-gradient-to-br from-[#0b1f38] via-[#102b4d] to-[#0b1f38] text-white py-12 sm:py-16 px-4 sm:px-6 border-b border-white/10">
         <div className="max-w-4xl mx-auto">
           <span className="inline-block text-[11px] font-black uppercase tracking-wider bg-[#ff6b00] text-white px-3 py-1 rounded-full mb-4">
@@ -86,9 +85,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* Main Content Sections */}
       <main className="max-w-4xl mx-auto px-4 sm:px-6 pt-8 sm:pt-10 space-y-6">
-        {/* Wer wir sind */}
         <article className="bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-8 shadow-sm space-y-4">
           <h2 className="text-2xl sm:text-3xl font-black text-[#0b1f38]">
             Wer wir sind
@@ -113,7 +110,6 @@ export default function AboutPage() {
           </ul>
         </article>
 
-        {/* Warum Gutschify? */}
         <article className="bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-8 shadow-sm space-y-4">
           <h2 className="text-2xl sm:text-3xl font-black text-[#0b1f38]">
             Warum Gutschify?
@@ -138,7 +134,6 @@ export default function AboutPage() {
           </ul>
         </article>
 
-        {/* So funktioniert Gutschify */}
         <article className="bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-8 shadow-sm space-y-5">
           <h2 className="text-2xl sm:text-3xl font-black text-[#0b1f38]">
             So funktioniert Gutschify
@@ -163,7 +158,6 @@ export default function AboutPage() {
           </div>
         </article>
 
-        {/* Unsere Mission */}
         <article className="bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-8 shadow-sm space-y-4">
           <h2 className="text-2xl sm:text-3xl font-black text-[#0b1f38]">
             Unsere Mission
@@ -178,7 +172,6 @@ export default function AboutPage() {
           </p>
         </article>
 
-        {/* Was Sie auf Gutschify finden */}
         <article className="bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-8 shadow-sm space-y-4">
           <h2 className="text-2xl sm:text-3xl font-black text-[#0b1f38]">
             Was Sie auf Gutschify finden
@@ -193,7 +186,6 @@ export default function AboutPage() {
           </ul>
         </article>
 
-        {/* Unsere Qualitätsstandards */}
         <article className="bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-8 shadow-sm space-y-4">
           <h2 className="text-2xl sm:text-3xl font-black text-[#0b1f38]">
             Unsere Qualitätsstandards
@@ -215,7 +207,6 @@ export default function AboutPage() {
           </p>
         </article>
 
-        {/* Warum Sie uns vertrauen können */}
         <article className="bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-8 shadow-sm space-y-4">
           <h2 className="text-2xl sm:text-3xl font-black text-[#0b1f38]">
             Warum Sie uns vertrauen können
@@ -237,7 +228,6 @@ export default function AboutPage() {
           </p>
         </article>
 
-        {/* Unsere Vision */}
         <article className="bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-8 shadow-sm space-y-4">
           <h2 className="text-2xl sm:text-3xl font-black text-[#0b1f38]">
             Unsere Vision
@@ -260,10 +250,10 @@ export default function AboutPage() {
               Aktuelle Gutscheine entdecken
             </Link>
             <Link
-              href="/gutscheine/geschaeft"
+              href="/contact"
               className="bg-[#0b1f38] hover:bg-slate-800 text-white font-bold text-sm px-5 py-3 rounded-xl transition"
             >
-              Alle Shops ansehen
+              Kontakt aufnehmen
             </Link>
           </div>
         </article>

@@ -38,9 +38,7 @@ export default function Footer() {
 
   return (
     <footer className="w-full font-sans mt-20">
-      {/* 1. NEWSLETTER SECTION */}
       <div className="bg-[#081628] py-8 px-4 sm:px-8 border-b border-white/10 relative overflow-hidden">
-        {/* Decorative % icon in background (Subtle) */}
         <div className="absolute -right-6 -top-10 text-[150px] font-black text-white opacity-5 rotate-12 select-none pointer-events-none">
           %
         </div>
@@ -91,10 +89,8 @@ export default function Footer() {
         </div>
       </div>
 
-      {/* 2. MAIN FOOTER LINKS AREA */}
       <div className="bg-[#0b1f38] pt-16 pb-12 px-4 sm:px-8">
         <div className="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-10 md:gap-6">
-          {/* Col 1: Logo & Tagline */}
           <div className="md:col-span-1">
             <Link href="/" className="flex items-center gap-2.5 mb-4">
               <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-[#ff6b00] to-[#ff4500] flex items-center justify-center text-white font-black text-xl shadow-lg">
@@ -109,7 +105,6 @@ export default function Footer() {
             </p>
           </div>
 
-          {/* Col 2: Entdecken */}
           <div>
             <h4 className="text-white font-bold mb-4 tracking-wide text-sm">
               Entdecken
@@ -141,7 +136,6 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Col 3: Kategorien */}
           <div>
             <h4 className="text-white font-bold mb-4 tracking-wide text-sm">
               Kategorien
@@ -174,42 +168,34 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Col 4: Service */}
           <div>
             <h4 className="text-white font-bold mb-4 tracking-wide text-sm">
               Service
             </h4>
             <ul className="space-y-3 text-sm text-gray-400">
               <li>
-                <Link
-                  href="/gutscheine/über-uns"
-                  className="hover:text-[#ff6b00] transition"
-                >
+                <Link href="/about" className="hover:text-[#ff6b00] transition">
                   Über Gutschify
                 </Link>
               </li>
               <li>
-                <Link
-                  href="/gutscheine/kontakt"
-                  className="hover:text-[#ff6b00] transition"
-                >
+                <Link href="/contact" className="hover:text-[#ff6b00] transition">
                   Kontakt
                 </Link>
               </li>
               <li>
-                <Link href="/gutscheine" className="hover:text-[#ff6b00] transition">
+                <Link href="/datenschutz" className="hover:text-[#ff6b00] transition">
                   Datenschutz
                 </Link>
               </li>
               <li>
-                <Link href="/gutscheine" className="hover:text-[#ff6b00] transition">
+                <Link href="/impressum" className="hover:text-[#ff6b00] transition">
                   Impressum
                 </Link>
               </li>
             </ul>
           </div>
 
-          {/* Col 5: Folge uns (Social Media) */}
           <div>
             <h4 className="text-white font-bold mb-4 tracking-wide text-sm">
               Folge uns
@@ -264,20 +250,19 @@ export default function Footer() {
         </div>
       </div>
 
-      {/* 3. COPYRIGHT & BOTTOM BAR */}
       <div className="bg-[#081628] border-t border-white/5 py-5 px-4 sm:px-8">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-gray-500 font-medium">
           <p>© 2026 Gutschify.de - Alle Rechte vorbehalten.</p>
           <div className="flex items-center gap-3">
-            <Link href="/gutscheine/über-uns" className="hover:text-gray-300 transition">
+            <Link href="/agb" className="hover:text-gray-300 transition">
               AGB
             </Link>
             <span>|</span>
-            <Link href="/gutscheine/kontakt" className="hover:text-gray-300 transition">
+            <Link href="/datenschutz" className="hover:text-gray-300 transition">
               Datenschutz
             </Link>
             <span>|</span>
-            <Link href="/gutscheine/kontakt" className="hover:text-gray-300 transition">
+            <Link href="/impressum" className="hover:text-gray-300 transition">
               Impressum
             </Link>
           </div>
