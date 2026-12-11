@@ -1,189 +1,296 @@
-import Link from "next/link";
-
 export const metadata = {
-  title: "Cookie-Richtlinie | Gutschify.de",
-  description:
-    "Erfahren Sie, welche Cookies auf gutschify.de verwendet werden und wie Sie Ihre Cookie-Einstellungen verwalten können.",
+  title: "Datenschutzerklärung | Gutschify.de",
+  description: "Datenschutzerklärung von Gutschify.de gemäß DSGVO.",
 };
 
-const cookieCategories = [
-  {
-    title: "Notwendige Cookies",
-    badge: "Immer aktiv",
-    description:
-      "Diese Cookies sind für den technischen Betrieb von gutschify.de erforderlich. Ohne sie können wesentliche Funktionen der Website nicht bereitgestellt werden. Eine Zustimmung ist für diese Cookies gesetzlich nicht erforderlich.",
-  },
-  {
-    title: "Präferenz-Cookies",
-    badge: "Optional",
-    description:
-      "Präferenz-Cookies speichern Ihre persönlichen Einstellungen, beispielsweise die von Ihnen gewählte Sprache oder andere Anzeigeoptionen. Dadurch wird Ihr nächster Besuch komfortabler gestaltet.",
-  },
-  {
-    title: "Statistik-Cookies",
-    badge: "Mit Einwilligung",
-    description:
-      "Statistik-Cookies helfen uns zu verstehen, wie Besucher unsere Website nutzen. Die gewonnenen Informationen werden ausschließlich zur Verbesserung unserer Inhalte und der technischen Leistung verwendet. Diese Cookies werden nur mit Ihrer vorherigen Einwilligung aktiviert.",
-  },
-  {
-    title: "Marketing- und Affiliate-Cookies",
-    badge: "Mit Einwilligung",
-    description:
-      "Als Gutschein- und Angebotsplattform arbeitet gutschify.de mit ausgewählten Partnerunternehmen und Affiliate-Netzwerken zusammen. Wenn Sie auf einen Gutschein oder ein Angebot klicken und zur Website eines Partners weitergeleitet werden, kann dieser Partner ein Cookie setzen, um die erfolgreiche Vermittlung technisch zuzuordnen. Diese Cookies dienen ausschließlich der Zuordnung einer Empfehlung und haben keinen Einfluss auf den Preis, den Sie beim jeweiligen Händler bezahlen. Affiliate-Cookies werden nur verwendet, wenn Sie der entsprechenden Kategorie zugestimmt haben.",
-  },
-];
+export default function DatenschutzPage() {
+  const erfassteDatenItems = [
+    "IP-Adresse",
+    "Browsertyp und Browserversion",
+    "Betriebssystem",
+    "Datum und Uhrzeit des Zugriffs",
+    "Besuchte Seiten",
+    "Referrer-URL",
+    "Geräteinformationen",
+    "Technische Protokolldaten",
+  ];
 
-export default function CookieRichtliniePage() {
+  const cookieZweckeItems = [
+    "die Funktionalität der Website sicherzustellen,",
+    "Inhalte benutzerfreundlich bereitzustellen,",
+    "die Leistung der Website zu analysieren,",
+    "die Nutzererfahrung zu verbessern.",
+  ];
+
+  const analyticsZweckeItems = [
+    "welche Seiten besucht werden,",
+    "wie Besucher unsere Website nutzen,",
+    "welche Inhalte verbessert werden können.",
+  ];
+
+  const dsgvoRechteItems = [
+    "Auskunft über Ihre gespeicherten Daten zu erhalten,",
+    "unrichtige Daten berichtigen zu lassen,",
+    "die Löschung Ihrer Daten zu verlangen,",
+    "die Verarbeitung einzuschränken,",
+    "der Verarbeitung zu widersprechen,",
+    "Ihre Daten in einem übertragbaren Format zu erhalten,",
+    "eine erteilte Einwilligung jederzeit mit Wirkung für die Zukunft zu widerrufen.",
+  ];
+
   return (
-    <main className="min-h-screen bg-slate-50 text-slate-800">
-      {/* Header */}
-      <section className="bg-[#0F1E36] text-white">
-        <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 sm:py-16">
-          <span className="inline-block rounded-full bg-[#F97316]/20 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-[#F97316]">
-            Cookies & Datenschutz
+    <div className="bg-[#f4f6f9] text-[#0b1f38] pb-16">
+      <section className="bg-gradient-to-br from-[#0b1f38] via-[#102b4d] to-[#0b1f38] text-white py-12 sm:py-16 px-4 sm:px-6 border-b border-white/10">
+        <div className="max-w-4xl mx-auto">
+          <span className="inline-block text-[11px] font-black uppercase tracking-wider bg-[#ff6b00] text-white px-3 py-1 rounded-full mb-4">
+            Datenschutzerklärung
           </span>
-          <h1 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-4xl">
-            Cookie-Richtlinie
+          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-tight">
+            Datenschutzerklärung
           </h1>
-          <p className="mt-4 text-sm leading-relaxed text-slate-300 sm:text-base">
-            Willkommen bei gutschify.de. Diese Cookie-Richtlinie informiert Sie
-            darüber, welche Cookies und vergleichbaren Technologien auf unserer
-            Website verwendet werden, warum sie eingesetzt werden und wie Sie
-            Ihre Cookie-Einstellungen verwalten können.
+          <p className="mt-4 text-slate-200 text-base sm:text-lg leading-relaxed max-w-3xl">
+            Willkommen bei Gutschify.de. Der Schutz Ihrer personenbezogenen Daten
+            ist uns wichtig. In dieser Datenschutzerklärung informieren wir Sie
+            darüber, welche Daten wir erfassen, wie wir diese verwenden und
+            welche Rechte Sie gemäß der Datenschutz-Grundverordnung (DSGVO)
+            haben.
           </p>
         </div>
       </section>
 
-      {/* Content */}
-      <section className="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-14">
-        <div className="space-y-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-10">
-          <div>
-            <h2 className="text-xl font-bold text-[#0F1E36]">Was sind Cookies?</h2>
-            <p className="mt-2 text-sm leading-relaxed text-slate-600 sm:text-base">
-              Cookies sind kleine Textdateien, die beim Besuch einer Website auf
-              Ihrem Gerät gespeichert werden. Sie ermöglichen grundlegende
-              Funktionen, verbessern die Benutzerfreundlichkeit und helfen
-              dabei, technische Abläufe zuverlässig bereitzustellen. Einige
-              Cookies werden nach dem Schließen Ihres Browsers automatisch
-              gelöscht, während andere für einen bestimmten Zeitraum gespeichert
-              bleiben.
-            </p>
-          </div>
+      <main className="max-w-4xl mx-auto px-4 sm:px-6 pt-8 sm:pt-10 space-y-6">
+        <article className="bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-8 shadow-sm space-y-2">
+          <h2 className="text-xl sm:text-2xl font-black text-[#0b1f38]">
+            1. Verantwortliche Stelle
+          </h2>
+          <p className="text-slate-600 leading-relaxed">Website: Gutschify.de</p>
+          <p className="text-slate-600 leading-relaxed">
+            Betreiber: Privatperson
+          </p>
+          <p className="text-slate-600 leading-relaxed">
+            E-Mail: hellogutschify@gmail.com
+          </p>
+        </article>
 
-          <hr className="border-slate-100" />
+        <article className="bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-8 shadow-sm space-y-3">
+          <h2 className="text-xl sm:text-2xl font-black text-[#0b1f38]">
+            2. Allgemeine Informationen
+          </h2>
+          <p className="text-slate-600 leading-relaxed">
+            Gutschify.de ist eine unabhängige Gutschein- und Angebotsplattform
+            für Deutschland. Unser Ziel ist es, aktuelle Gutscheincodes,
+            Rabatte und Sonderangebote verschiedener Händler bereitzustellen. Wir
+            verkaufen selbst keine Produkte oder Dienstleistungen und wickeln
+            keine Bestellungen oder Zahlungen ab.
+          </p>
+          <p className="text-slate-600 leading-relaxed">
+            Beim Besuch unserer Website können bestimmte technische und
+            personenbezogene Daten verarbeitet werden. Diese Verarbeitung erfolgt
+            ausschließlich im Rahmen der geltenden Datenschutzgesetze.
+          </p>
+        </article>
 
-          <div>
-            <h2 className="text-xl font-bold text-[#0F1E36]">Warum verwenden wir Cookies?</h2>
-            <p className="mt-2 text-sm leading-relaxed text-slate-600 sm:text-base">
-              Wir verwenden Cookies ausschließlich für legitime Zwecke, darunter:
-            </p>
-            <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm text-slate-600 sm:text-base">
-              <li>die sichere und fehlerfreie Bereitstellung unserer Website,</li>
-              <li>die Speicherung Ihrer Cookie-Einstellungen,</li>
-              <li>die Verbesserung der Leistung und Benutzerfreundlichkeit,</li>
-              <li>die Analyse der Nutzung unserer Website,</li>
-              <li>
-                die technische Nachverfolgung von Affiliate-Weiterleitungen,
-                sofern Sie Ihre Einwilligung erteilt haben.
-              </li>
-            </ul>
-          </div>
+        <article className="bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-8 shadow-sm space-y-3">
+          <h2 className="text-xl sm:text-2xl font-black text-[#0b1f38]">
+            3. Welche Daten wir erfassen
+          </h2>
+          <p className="text-slate-600 leading-relaxed">
+            Je nach Nutzung unserer Website können folgende Daten verarbeitet
+            werden:
+          </p>
+          <ul className="list-disc pl-6 space-y-1.5 text-slate-700">
+            {erfassteDatenItems.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+          <p className="text-slate-600 leading-relaxed pt-1">
+            Diese Informationen dienen der Sicherheit, Stabilität und Verbesserung
+            unserer Website.
+          </p>
+        </article>
 
-          <hr className="border-slate-100" />
+        <article className="bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-8 shadow-sm space-y-3">
+          <h2 className="text-xl sm:text-2xl font-black text-[#0b1f38]">
+            4. Kontaktaufnahme
+          </h2>
+          <p className="text-slate-600 leading-relaxed">
+            Wenn Sie uns per E-Mail kontaktieren, speichern wir die von Ihnen
+            freiwillig übermittelten Informationen (z. B. Ihren Namen, Ihre
+            E-Mail-Adresse und Ihre Nachricht), um Ihre Anfrage zu bearbeiten.
+          </p>
+          <p className="text-slate-600 leading-relaxed">
+            Die Daten werden nicht an Dritte weitergegeben, sofern keine
+            gesetzliche Verpflichtung besteht.
+          </p>
+        </article>
 
-          <div>
-            <h2 className="text-xl font-bold text-[#0F1E36]">Kategorien von Cookies</h2>
-            <div className="mt-4 grid grid-cols-1 gap-4">
-              {cookieCategories.map((cat) => (
-                <div
-                  key={cat.title}
-                  className="rounded-xl border border-slate-200 bg-slate-50 p-5"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h3 className="text-base font-bold text-[#0F1E36] sm:text-lg">
-                      {cat.title}
-                    </h3>
-                    <span className="rounded-full bg-[#F97316]/15 px-3 py-0.5 text-xs font-semibold text-[#F97316]">
-                      {cat.badge}
-                    </span>
-                  </div>
-                  <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                    {cat.description}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
+        <article className="bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-8 shadow-sm space-y-3">
+          <h2 className="text-xl sm:text-2xl font-black text-[#0b1f38]">
+            5. Cookies
+          </h2>
+          <p className="text-slate-600 leading-relaxed">
+            Unsere Website verwendet Cookies und vergleichbare Technologien.
+          </p>
+          <p className="text-slate-600 leading-relaxed">Cookies helfen dabei,</p>
+          <ul className="list-disc pl-6 space-y-1.5 text-slate-700">
+            {cookieZweckeItems.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+          <p className="text-slate-600 leading-relaxed pt-1">
+            Sie können Cookies jederzeit über die Einstellungen Ihres Browsers
+            löschen oder deaktivieren. Bitte beachten Sie, dass dadurch einzelne
+            Funktionen der Website eingeschränkt sein können.
+          </p>
+        </article>
 
-          <hr className="border-slate-100" />
+        <article className="bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-8 shadow-sm space-y-3">
+          <h2 className="text-xl sm:text-2xl font-black text-[#0b1f38]">
+            6. Webanalyse
+          </h2>
+          <p className="text-slate-600 leading-relaxed">
+            Zur Analyse der Nutzung unserer Website verwenden wir Google Analytics
+            4 (GA4).
+          </p>
+          <p className="text-slate-600 leading-relaxed">
+            Google Analytics hilft uns zu verstehen,
+          </p>
+          <ul className="list-disc pl-6 space-y-1.5 text-slate-700">
+            {analyticsZweckeItems.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+          <p className="text-slate-600 leading-relaxed pt-1">
+            Die Verarbeitung erfolgt ausschließlich im Einklang mit den
+            geltenden Datenschutzbestimmungen und – sofern erforderlich – auf
+            Grundlage Ihrer Einwilligung.
+          </p>
+          <p className="text-slate-600 leading-relaxed">
+            Weitere Informationen finden Sie in den Datenschutzbestimmungen von
+            Google.
+          </p>
+        </article>
 
-          <div>
-            <h2 className="text-xl font-bold text-[#0F1E36]">Drittanbieter</h2>
-            <p className="mt-2 text-sm leading-relaxed text-slate-600 sm:text-base">
-              Je nach den von Ihnen gewählten Cookie-Einstellungen können auf
-              unserer Website Dienste externer Anbieter eingesetzt werden.
-              Hierzu können unter anderem Analyseplattformen, Werbedienstleister
-              oder Affiliate-Netzwerke gehören. Für die Datenverarbeitung durch
-              diese Drittanbieter gelten deren jeweilige Datenschutzbestimmungen.
-            </p>
-          </div>
+        <article className="bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-8 shadow-sm space-y-3">
+          <h2 className="text-xl sm:text-2xl font-black text-[#0b1f38]">
+            7. Affiliate-Links
+          </h2>
+          <p className="text-slate-600 leading-relaxed">
+            Einige Links auf Gutschify.de sind Affiliate-Links.
+          </p>
+          <p className="text-slate-600 leading-relaxed">
+            Wenn Sie über einen solchen Link einen Shop besuchen oder einen
+            Einkauf tätigen, können wir eine Provision vom jeweiligen Partner
+            erhalten. Für Sie entstehen dadurch keine zusätzlichen Kosten.
+          </p>
+          <p className="text-slate-600 leading-relaxed">
+            Affiliate-Partnerschaften haben keinen Einfluss auf unsere
+            redaktionelle Unabhängigkeit. Unser Ziel ist es, ausschließlich
+            relevante, vertrauenswürdige und möglichst aktuelle Gutscheine sowie
+            Angebote bereitzustellen.
+          </p>
+        </article>
 
-          <hr className="border-slate-100" />
+        <article className="bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-8 shadow-sm space-y-3">
+          <h2 className="text-xl sm:text-2xl font-black text-[#0b1f38]">
+            8. Gutscheine und Angebote
+          </h2>
+          <p className="text-slate-600 leading-relaxed">
+            Wir bemühen uns, alle Gutscheine, Rabattcodes und Angebote sorgfältig
+            zu prüfen und regelmäßig zu aktualisieren.
+          </p>
+          <p className="text-slate-600 leading-relaxed">
+            Da Aktionen von den jeweiligen Händlern jederzeit geändert oder
+            beendet werden können, können wir jedoch keine Garantie für die
+            Verfügbarkeit, Gültigkeit oder Fehlerfreiheit einzelner Angebote
+            übernehmen.
+          </p>
+          <p className="text-slate-600 leading-relaxed">
+            Maßgeblich sind stets die Bedingungen des jeweiligen Händlers.
+          </p>
+        </article>
 
-          <div>
-            <h2 className="text-xl font-bold text-[#0F1E36]">
-              Verwaltung Ihrer Cookie-Einstellungen
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed text-slate-600 sm:text-base">
-              Sie können Ihre Einwilligung jederzeit ändern oder widerrufen.
-              Darüber hinaus können Sie Cookies jederzeit über die Einstellungen
-              Ihres Browsers löschen oder blockieren. Bitte beachten Sie, dass
-              dadurch einzelne Funktionen unserer Website möglicherweise nicht
-              mehr vollständig verfügbar sind.
-            </p>
-          </div>
+        <article className="bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-8 shadow-sm space-y-3">
+          <h2 className="text-xl sm:text-2xl font-black text-[#0b1f38]">
+            9. Datensicherheit
+          </h2>
+          <p className="text-slate-600 leading-relaxed">
+            Wir treffen angemessene technische und organisatorische Maßnahmen, um
+            Ihre Daten vor Verlust, Missbrauch, unbefugtem Zugriff oder
+            unrechtmäßiger Verarbeitung zu schützen.
+          </p>
+          <p className="text-slate-600 leading-relaxed">
+            Obwohl wir moderne Sicherheitsmaßnahmen einsetzen, kann keine
+            Datenübertragung im Internet eine vollständige Sicherheit garantieren.
+          </p>
+        </article>
 
-          <hr className="border-slate-100" />
+        <article className="bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-8 shadow-sm space-y-3">
+          <h2 className="text-xl sm:text-2xl font-black text-[#0b1f38]">
+            10. Ihre Rechte nach der DSGVO
+          </h2>
+          <p className="text-slate-600 leading-relaxed">
+            Sie haben das Recht,
+          </p>
+          <ul className="list-disc pl-6 space-y-1.5 text-slate-700">
+            {dsgvoRechteItems.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+          <p className="text-slate-600 leading-relaxed pt-1">
+            Zur Ausübung Ihrer Rechte kontaktieren Sie uns bitte unter:
+          </p>
+          <p className="text-slate-700 font-semibold">
+            E-Mail: hellogutschify@gmail.com
+          </p>
+        </article>
 
-          <div>
-            <h2 className="text-xl font-bold text-[#0F1E36]">Speicherdauer</h2>
-            <p className="mt-2 text-sm leading-relaxed text-slate-600 sm:text-base">
-              Die Speicherdauer von Cookies richtet sich nach ihrem jeweiligen
-              Zweck. Session-Cookies werden nach dem Schließen des Browsers
-              gelöscht. Persistente Cookies verbleiben für einen festgelegten
-              Zeitraum auf Ihrem Endgerät oder bis Sie diese selbst entfernen.
-            </p>
-          </div>
+        <article className="bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-8 shadow-sm space-y-3">
+          <h2 className="text-xl sm:text-2xl font-black text-[#0b1f38]">
+            11. Externe Websites
+          </h2>
+          <p className="text-slate-600 leading-relaxed">
+            Unsere Website enthält Links zu externen Online-Shops und anderen
+            Websites.
+          </p>
+          <p className="text-slate-600 leading-relaxed">
+            Für deren Inhalte, Datenschutzpraktiken oder Sicherheitsmaßnahmen
+            übernehmen wir keine Verantwortung. Bitte informieren Sie sich auf den
+            jeweiligen Websites über deren Datenschutzbestimmungen.
+          </p>
+        </article>
 
-          <hr className="border-slate-100" />
+        <article className="bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-8 shadow-sm space-y-3">
+          <h2 className="text-xl sm:text-2xl font-black text-[#0b1f38]">
+            12. Änderungen dieser Datenschutzerklärung
+          </h2>
+          <p className="text-slate-600 leading-relaxed">
+            Wir behalten uns vor, diese Datenschutzerklärung anzupassen, wenn
+            gesetzliche Anforderungen geändert werden oder sich unsere Website
+            weiterentwickelt.
+          </p>
+          <p className="text-slate-600 leading-relaxed">
+            Die jeweils aktuelle Version ist jederzeit auf dieser Seite
+            verfügbar.
+          </p>
+        </article>
 
-          <div>
-            <h2 className="text-xl font-bold text-[#0F1E36]">
-              Änderungen dieser Cookie-Richtlinie
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed text-slate-600 sm:text-base">
-              Wir können diese Cookie-Richtlinie aktualisieren, wenn sich
-              gesetzliche Anforderungen, technische Prozesse oder die
-              Funktionsweise unserer Website ändern. Die jeweils aktuelle
-              Version wird auf dieser Seite veröffentlicht.
-            </p>
-          </div>
-
-          <hr className="border-slate-100" />
-
-          <div className="rounded-xl bg-slate-50 p-5">
-            <h2 className="text-xl font-bold text-[#0F1E36]">Kontakt</h2>
-            <p className="mt-2 text-sm leading-relaxed text-slate-600 sm:text-base">
-              Bei Fragen zur Verwendung von Cookies oder zu dieser
-              Cookie-Richtlinie können Sie uns jederzeit über die im{" "}
-              <Link href="/impressum" className="font-semibold text-[#F97316] underline">
-                Impressum
-              </Link>{" "}
-              oder auf unserer Kontaktseite angegebenen Kontaktdaten erreichen.
-            </p>
-          </div>
-        </div>
-      </section>
-    </main>
+        <article className="bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-8 shadow-sm space-y-3">
+          <h2 className="text-xl sm:text-2xl font-black text-[#0b1f38]">
+            13. Kontakt
+          </h2>
+          <p className="text-slate-600 leading-relaxed">
+            Bei Fragen zum Datenschutz oder zur Verarbeitung personenbezogener
+            Daten können Sie uns jederzeit kontaktieren.
+          </p>
+          <p className="text-slate-700 font-semibold">
+            E-Mail: hellogutschify@gmail.com
+          </p>
+          <p className="text-slate-600 leading-relaxed pt-1">
+            Vielen Dank für Ihr Vertrauen in Gutschify.de.
+          </p>
+        </article>
+      </main>
+    </div>
   );
 }
