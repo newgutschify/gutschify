@@ -2,10 +2,18 @@
 
 import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { collection, getDocs } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 
 const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+
+const normalizeAffiliateHref = (url) => {
+  const clean = (url || "").trim();
+  if (!clean) return "";
+  if (/^https?:\/\//i.test(clean)) return clean;
+  return `https://${clean}`;
+};
 
 // Crisp Inline SVG Icons (Zero Emojis)
 const Icons = {
@@ -44,9 +52,9 @@ const Icons = {
       <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
     </svg>
   ),
-  Sparkles: ({ className = "w-4 h-4" }) => (
-    <svg className={className} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-      <path strokeLinecap="round" strokeLinejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
+  ExternalLink: ({ className = "w-3.5 h-3.5" }) => (
+    <svg className={className} fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
+      <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
     </svg>
   ),
   Close: ({ className = "w-4 h-4" }) => (
@@ -57,18 +65,18 @@ const Icons = {
 };
 
 export default function AllStoresPage() {
+  const router = useRouter();
   const [stores, setStores] = useState([]);
   const [categories, setCategories] = useState([]);
-  const [storeStats, setStoreStats] = useState({}); // { [slug]: { count, bestDiscount, hasExclusive } }
+  const [storeStats, setStoreStats] = useState({});
   const [loading, setLoading] = useState(true);
 
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [selectedLetter, setSelectedLetter] = useState("ALL");
-  const [sortBy, setSortBy] = useState("popular"); // popular | az | rating
-  const [viewMode, setViewMode] = useState("grid"); // grid | index
+  const [sortBy, setSortBy] = useState("popular");
+  const [viewMode, setViewMode] = useState("grid");
 
-  // 100% Live Firebase Fetch (Stores + Categories + Per-Store Voucher Stats)
   useEffect(() => {
     const fetchDirectoryData = async () => {
       setLoading(true);
@@ -87,7 +95,6 @@ export default function AllStoresPage() {
           .map((d) => ({ id: d.id, ...d.data() }))
           .sort((a, b) => (a.name || "").localeCompare(b.name || ""));
 
-        // Compute voucher count, best discount, and exclusive flag per shop_slug
         const stats = {};
         voucherSnap.docs.forEach((d) => {
           const v = d.data();
@@ -120,7 +127,6 @@ export default function AllStoresPage() {
     fetchDirectoryData();
   }, []);
 
-  // Category slug -> display name map
   const categoryMap = useMemo(() => {
     const map = {};
     categories.forEach((c) => {
@@ -129,7 +135,6 @@ export default function AllStoresPage() {
     return map;
   }, [categories]);
 
-  // Letters that actually have at least 1 store
   const activeLetters = useMemo(() => {
     const set = new Set();
     stores.forEach((s) => {
@@ -139,7 +144,6 @@ export default function AllStoresPage() {
     return set;
   }, [stores]);
 
-  // Top 3 Spotlight Stores (highest active vouchers)
   const spotlightStores = useMemo(() => {
     return [...stores]
       .sort((a, b) => {
@@ -150,7 +154,6 @@ export default function AllStoresPage() {
       .slice(0, 3);
   }, [stores, storeStats]);
 
-  // Filtered + Sorted Stores
   const filteredStores = useMemo(() => {
     const list = stores.filter((store) => {
       const name = (store.name || "").trim();
@@ -181,7 +184,6 @@ export default function AllStoresPage() {
     });
   }, [stores, searchQuery, selectedCategory, selectedLetter, sortBy, storeStats]);
 
-  // Grouped Stores for Magazine-Style A-Z Index View
   const groupedByLetter = useMemo(() => {
     const groups = {};
     filteredStores.forEach((s) => {
@@ -207,7 +209,6 @@ export default function AllStoresPage() {
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-14 relative z-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            {/* Left Title + Search */}
             <div className="lg:col-span-7">
               <div className="inline-flex items-center gap-2 bg-white/10 border border-white/15 px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider text-orange-300 mb-4">
                 <Icons.Store className="w-3.5 h-3.5" />
@@ -223,7 +224,6 @@ export default function AllStoresPage() {
                 Entdecken Sie alle geprüften Partner-Marken, filtern Sie nach Kategorie oder Buchstabe und sichern Sie sich den höchsten Rabatt.
               </p>
 
-              {/* Floating Pill Search */}
               <div className="mt-6 max-w-lg relative">
                 <Icons.Search className="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
@@ -245,7 +245,6 @@ export default function AllStoresPage() {
               </div>
             </div>
 
-            {/* Right Live Stats Bento */}
             <div className="lg:col-span-5 grid grid-cols-2 gap-3.5">
               <div className="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-5">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-slate-300">
@@ -275,17 +274,26 @@ export default function AllStoresPage() {
         </div>
       </section>
 
-      {/* 2. TOP SPOTLIGHT SHOPS (ONLY WHEN STORES EXIST) */}
+      {/* 2. TOP SPOTLIGHT SHOPS */}
       {!loading && spotlightStores.length > 0 && !searchQuery && selectedLetter === "ALL" && selectedCategory === "all" && (
         <section className="max-w-7xl mx-auto px-4 sm:px-6 -mt-6 relative z-20">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {spotlightStores.map((store, idx) => {
               const stat = storeStats[(store.slug || "").toLowerCase()] || { count: 0, bestDiscount: "" };
+              const affiliateHref = normalizeAffiliateHref(store.affiliate_url);
+
               return (
-                <Link
+                <div
                   key={store.id}
-                  href={`/gutscheine/${store.slug}`}
-                  className="group bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-lg shadow-[#0b1f38]/10 hover:border-[#ff6b00] hover:-translate-y-1 transition-all duration-300 flex items-center gap-4"
+                  onClick={() => router.push(`/gutscheine/${store.slug}`)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      router.push(`/gutscheine/${store.slug}`);
+                    }
+                  }}
+                  className="group cursor-pointer bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-lg shadow-[#0b1f38]/10 hover:border-[#ff6b00] hover:-translate-y-1 transition-all duration-300 flex items-center gap-4"
                 >
                   <div className="w-16 h-16 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-center overflow-hidden shrink-0 group-hover:scale-105 transition">
                     {store.logo_url ? (
@@ -298,7 +306,7 @@ export default function AllStoresPage() {
                   </div>
 
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-1.5">
                       <span className="text-[10px] font-black uppercase tracking-wider text-[#ff6b00] bg-orange-50 px-2 py-0.5 rounded-full">
                         Top #{idx + 1}
                       </span>
@@ -306,6 +314,18 @@ export default function AllStoresPage() {
                         <span className="text-[10px] font-black text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
                           Bis {stat.bestDiscount}
                         </span>
+                      )}
+                      {affiliateHref && (
+                        <a
+                          href={affiliateHref}
+                          target="_blank"
+                          rel="noopener noreferrer sponsored"
+                          onClick={(e) => e.stopPropagation()}
+                          className="inline-flex items-center gap-1 text-[10px] font-black text-[#0b1f38] hover:text-white bg-amber-100 hover:bg-[#ff6b00] px-2 py-0.5 rounded-full transition"
+                        >
+                          <span>Affiliate-Link</span>
+                          <Icons.ExternalLink className="w-2.5 h-2.5" />
+                        </a>
                       )}
                     </div>
                     <h2 className="font-black text-base text-[#0b1f38] group-hover:text-[#ff6b00] transition truncate mt-1">
@@ -317,18 +337,16 @@ export default function AllStoresPage() {
                   </div>
 
                   <Icons.ArrowRight className="w-4 h-4 text-slate-300 group-hover:text-[#ff6b00] group-hover:translate-x-1 transition shrink-0" />
-                </Link>
+                </div>
               );
             })}
           </div>
         </section>
       )}
 
-      {/* 3. SMART CONTROL BAR: CATEGORIES + SORT + VIEW TOGGLE + A-Z */}
+      {/* 3. SMART CONTROL BAR */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 mt-8 space-y-3">
-        {/* Top Controls Row */}
         <div className="bg-white rounded-2xl border border-slate-200/80 p-3 sm:p-4 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          {/* Category Pills */}
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0">
             <button
               onClick={() => setSelectedCategory("all")}
@@ -355,7 +373,6 @@ export default function AllStoresPage() {
             ))}
           </div>
 
-          {/* Sort + View Toggle */}
           <div className="flex items-center justify-between sm:justify-end gap-2.5 shrink-0">
             <select
               value={sortBy}
@@ -395,7 +412,7 @@ export default function AllStoresPage() {
           </div>
         </div>
 
-        {/* Smart A-Z Bar (Disables empty letters automatically) */}
+        {/* Smart A-Z Bar */}
         <div className="bg-white rounded-2xl border border-slate-200/80 p-2.5 flex items-center gap-1 overflow-x-auto shadow-xs">
           <button
             onClick={() => setSelectedLetter("ALL")}
@@ -429,7 +446,7 @@ export default function AllStoresPage() {
         </div>
       </section>
 
-      {/* 4. RESULTS AREA (GRID VIEW OR MAGAZINE A-Z INDEX VIEW) */}
+      {/* 4. RESULTS AREA */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 mt-8">
         <div className="flex items-center justify-between mb-4">
           <p className="text-xs font-bold text-slate-500">
@@ -471,7 +488,6 @@ export default function AllStoresPage() {
             </p>
           </div>
         ) : viewMode === "grid" ? (
-          /* VISUAL BRAND CARDS VIEW */
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
             {filteredStores.map((store) => {
               const stat = storeStats[(store.slug || "").toLowerCase()] || {
@@ -480,23 +496,36 @@ export default function AllStoresPage() {
                 hasExclusive: false,
               };
               const catName = categoryMap[store.category_slug];
+              const affiliateHref = normalizeAffiliateHref(store.affiliate_url);
 
               return (
-                <Link
+                <div
                   key={store.id}
-                  href={`/gutscheine/${store.slug}`}
-                  className="group relative bg-white rounded-2xl border border-slate-200/90 p-5 flex flex-col items-center text-center shadow-xs hover:shadow-2xl hover:shadow-[#0b1f38]/12 hover:border-[#ff6b00]/70 hover:-translate-y-1.5 transition-all duration-300 overflow-hidden"
+                  onClick={() => router.push(`/gutscheine/${store.slug}`)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      router.push(`/gutscheine/${store.slug}`);
+                    }
+                  }}
+                  className="group cursor-pointer relative bg-white rounded-2xl border border-slate-200/90 p-5 flex flex-col items-center text-center shadow-xs hover:shadow-2xl hover:shadow-[#0b1f38]/12 hover:border-[#ff6b00]/70 hover:-translate-y-1.5 transition-all duration-300 overflow-hidden"
                 >
-                  {/* Top Accent Bar on Hover */}
                   <span className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-[#ff6b00] to-amber-400 scale-x-0 group-hover:scale-x-100 transition-transform duration-300 origin-left" />
 
-                  {/* Top Badges Row */}
-                  <div className="w-full flex items-center justify-between gap-2 mb-3 min-h-[22px]">
-                    {stat.hasExclusive ? (
-                      <span className="inline-flex items-center gap-1 bg-orange-50 text-[#ff6b00] text-[10px] font-black uppercase px-2 py-0.5 rounded-full">
-                        <Icons.Sparkles className="w-3 h-3" />
-                        Exklusiv
-                      </span>
+                  {/* Top Badges & Affiliate Link Row (Above Logo/Title) */}
+                  <div className="w-full flex items-center justify-between gap-1.5 mb-3 min-h-[24px]">
+                    {affiliateHref ? (
+                      <a
+                        href={affiliateHref}
+                        target="_blank"
+                        rel="noopener noreferrer sponsored"
+                        onClick={(e) => e.stopPropagation()}
+                        className="inline-flex items-center gap-1 bg-[#ff6b00] hover:bg-[#e66000] text-white text-[10px] font-black px-2.5 py-1 rounded-full shadow-xs transition"
+                      >
+                        <span>Affiliate-Link</span>
+                        <Icons.ExternalLink className="w-2.5 h-2.5" />
+                      </a>
                     ) : (
                       <span />
                     )}
@@ -508,7 +537,7 @@ export default function AllStoresPage() {
                     )}
                   </div>
 
-                  {/* Circular Brand Logo with Animated Ring */}
+                  {/* Circular Brand Logo */}
                   <div className="w-20 h-20 rounded-full bg-white border-2 border-slate-100 group-hover:border-[#ff6b00]/50 shadow-sm flex items-center justify-center overflow-hidden mb-4 group-hover:scale-105 transition-all duration-300">
                     {store.logo_url ? (
                       <img
@@ -523,7 +552,6 @@ export default function AllStoresPage() {
                     )}
                   </div>
 
-                  {/* Store Title & Category */}
                   <h2 className="font-black text-base text-[#0b1f38] group-hover:text-[#ff6b00] transition truncate w-full">
                     {store.name}
                   </h2>
@@ -534,7 +562,6 @@ export default function AllStoresPage() {
                     </span>
                   )}
 
-                  {/* Rating + Voucher Count Divider */}
                   <div className="w-full mt-4 pt-3.5 border-t border-slate-100 flex items-center justify-between text-xs">
                     <span className="inline-flex items-center gap-1 font-bold text-[#ff6b00]">
                       <Icons.Ticket className="w-4 h-4" />
@@ -546,7 +573,7 @@ export default function AllStoresPage() {
                       {store.rating || 4.8}
                     </span>
                   </div>
-                </Link>
+                </div>
               );
             })}
           </div>
@@ -570,11 +597,20 @@ export default function AllStoresPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                   {groupStores.map((store) => {
                     const stat = storeStats[(store.slug || "").toLowerCase()] || { count: 0, bestDiscount: "" };
+                    const affiliateHref = normalizeAffiliateHref(store.affiliate_url);
+
                     return (
-                      <Link
+                      <div
                         key={store.id}
-                        href={`/gutscheine/${store.slug}`}
-                        className="group flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-100 hover:border-[#ff6b00]/60 hover:bg-orange-50/40 transition"
+                        onClick={() => router.push(`/gutscheine/${store.slug}`)}
+                        role="button"
+                        tabIndex={0}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            router.push(`/gutscheine/${store.slug}`);
+                          }
+                        }}
+                        className="group cursor-pointer flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-100 hover:border-[#ff6b00]/60 hover:bg-orange-50/40 transition"
                       >
                         <div className="flex items-center gap-3 min-w-0">
                           <div className="w-10 h-10 rounded-full bg-white border border-slate-200 flex items-center justify-center overflow-hidden shrink-0">
@@ -587,9 +623,23 @@ export default function AllStoresPage() {
                             )}
                           </div>
                           <div className="min-w-0">
-                            <p className="font-extrabold text-sm text-[#0b1f38] group-hover:text-[#ff6b00] truncate">
-                              {store.name}
-                            </p>
+                            <div className="flex items-center gap-2">
+                              <p className="font-extrabold text-sm text-[#0b1f38] group-hover:text-[#ff6b00] truncate">
+                                {store.name}
+                              </p>
+                              {affiliateHref && (
+                                <a
+                                  href={affiliateHref}
+                                  target="_blank"
+                                  rel="noopener noreferrer sponsored"
+                                  onClick={(e) => e.stopPropagation()}
+                                  className="inline-flex items-center gap-0.5 text-[10px] font-black text-[#ff6b00] hover:underline shrink-0"
+                                >
+                                  <span>Link</span>
+                                  <Icons.ExternalLink className="w-2.5 h-2.5" />
+                                </a>
+                              )}
+                            </div>
                             <p className="text-[11px] text-slate-400 font-semibold">
                               {stat.count} {stat.count === 1 ? "Gutschein" : "Gutscheine"}
                               {stat.bestDiscount ? ` • Bis ${stat.bestDiscount}` : ""}
@@ -597,7 +647,7 @@ export default function AllStoresPage() {
                           </div>
                         </div>
                         <Icons.ArrowRight className="w-4 h-4 text-slate-300 group-hover:text-[#ff6b00] shrink-0" />
-                      </Link>
+                      </div>
                     );
                   })}
                 </div>

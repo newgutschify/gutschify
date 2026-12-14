@@ -13,6 +13,14 @@ import {
 } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 
+const normalizeExternalUrl = (url) => {
+  const clean = (url || "").trim();
+  if (!clean) return "";
+  if (clean === "#") return "#";
+  if (/^https?:\/\//i.test(clean)) return clean;
+  return `https://${clean}`;
+};
+
 const Icons = {
   Star: ({ className = "w-4 h-4" }) => (
     <svg className={className} fill="currentColor" viewBox="0 0 20 20">
@@ -90,7 +98,6 @@ export default function StoreDetailPage() {
   const [selectedVoucher, setSelectedVoucher] = useState(null);
   const [copied, setCopied] = useState(false);
 
-  // 100% Live Firebase Firestore Fetch (No Composite Index Needed)
   useEffect(() => {
     if (!slug) return;
     const loadStorePage = async () => {
@@ -195,6 +202,10 @@ export default function StoreDetailPage() {
   const displayName =
     store?.name || slug.charAt(0).toUpperCase() + slug.slice(1).replace(/-/g, " ");
 
+  const storeAffiliateHref = normalizeExternalUrl(
+    store?.affiliate_url || store?.website_url || ""
+  );
+
   if (loading) {
     return (
       <div className="min-h-screen bg-[#f4f6fa] py-10 px-4 sm:px-6">
@@ -276,6 +287,20 @@ export default function StoreDetailPage() {
             </div>
 
             <div>
+              {storeAffiliateHref && (
+                <div className="mb-2">
+                  <a
+                    href={storeAffiliateHref}
+                    target="_blank"
+                    rel="noopener noreferrer sponsored"
+                    className="inline-flex items-center gap-1.5 bg-orange-50 hover:bg-[#ff6b00] text-[#ff6b00] hover:text-white border border-orange-200 text-xs font-extrabold px-3 py-1 rounded-full transition"
+                  >
+                    <span>Affiliate-Link</span>
+                    <Icons.ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                </div>
+              )}
+
               <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-[#0b1f38]">
                 {displayName}{" "}
                 <span className="font-semibold text-slate-500">
@@ -302,11 +327,11 @@ export default function StoreDetailPage() {
             </div>
           </div>
 
-          {store?.website_url && (
+          {storeAffiliateHref && (
             <a
-              href={store.website_url}
+              href={storeAffiliateHref}
               target="_blank"
-              rel="noopener noreferrer"
+              rel="noopener noreferrer sponsored"
               className="bg-[#0b1f38] hover:bg-[#ff6b00] text-white font-extrabold text-xs sm:text-sm px-6 py-3.5 rounded-2xl inline-flex items-center justify-center gap-2 shadow-md transition shrink-0"
             >
               <span>Zum {displayName} Shop</span>
@@ -319,7 +344,6 @@ export default function StoreDetailPage() {
         <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* LEFT SIDEBAR */}
           <aside className="lg:col-span-4 space-y-5">
-            {/* Angebotsübersicht */}
             <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs space-y-4">
               <h2 className="text-xs font-black uppercase tracking-widest text-[#ff6b00]">
                 Angebotsübersicht
@@ -358,7 +382,6 @@ export default function StoreDetailPage() {
               )}
             </div>
 
-            {/* Ähnliche Shops */}
             {relatedStores.length > 0 && (
               <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs">
                 <h2 className="text-xs font-black uppercase tracking-widest text-slate-400 mb-3">
@@ -395,7 +418,6 @@ export default function StoreDetailPage() {
 
           {/* RIGHT MAIN VOUCHERS LIST */}
           <div className="lg:col-span-8 space-y-4">
-            {/* Filter Pills */}
             <div className="flex flex-wrap items-center gap-2">
               {[
                 { id: "all", label: `Alle (${vouchers.length})` },
@@ -444,7 +466,6 @@ export default function StoreDetailPage() {
                     )}
 
                     <div className="flex flex-col sm:flex-row items-stretch">
-                      {/* Left Discount Stub */}
                       <div className="sm:w-40 shrink-0 bg-orange-50/70 sm:border-r sm:border-dashed sm:border-orange-200 p-5 flex sm:flex-col items-center justify-between sm:justify-center text-center">
                         <span className="text-3xl font-black text-[#ff6b00] leading-none">
                           {v.discount_value || "Deal"}
@@ -454,7 +475,6 @@ export default function StoreDetailPage() {
                         </span>
                       </div>
 
-                      {/* Center Content */}
                       <div className="flex-1 p-5 flex flex-col justify-between">
                         <div>
                           <div className="flex flex-wrap items-center gap-2 mb-2">
@@ -516,7 +536,6 @@ export default function StoreDetailPage() {
                         )}
                       </div>
 
-                      {/* Right CTA */}
                       <div className="sm:w-48 shrink-0 p-5 pt-0 sm:pt-5 flex flex-col justify-center">
                         <button
                           onClick={() => {
@@ -596,9 +615,13 @@ export default function StoreDetailPage() {
             )}
 
             <a
-              href={selectedVoucher.affiliate_url || store?.website_url || "#"}
+              href={
+                normalizeExternalUrl(selectedVoucher.affiliate_url) ||
+                storeAffiliateHref ||
+                "#"
+              }
               target="_blank"
-              rel="noopener noreferrer"
+              rel="noopener noreferrer sponsored"
               className="mt-4 w-full bg-[#ff6b00] hover:bg-[#e66000] text-white font-black text-sm py-3.5 rounded-xl shadow-lg shadow-orange-500/25 inline-flex items-center justify-center gap-2 transition"
             >
               <span>Weiter zu {displayName}</span>

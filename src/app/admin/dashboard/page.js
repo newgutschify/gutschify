@@ -28,6 +28,16 @@ const makeSlug = (text) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/(^-|-$)/g, "");
 
+const normalizeUrl = (url) => {
+  const clean = (url || "").trim();
+  if (!clean) return "";
+  if (clean === "#") return "#";
+  if (!/^https?:\/\//i.test(clean)) {
+    return `https://${clean}`;
+  }
+  return clean;
+};
+
 export default function AdminDashboardPage() {
   const router = useRouter();
 
@@ -68,6 +78,7 @@ export default function AdminDashboardPage() {
   // 2. Store Form (Admin only)
   const [storeName, setStoreName] = useState("");
   const [storeLogo, setStoreLogo] = useState("");
+  const [storeAffiliateUrl, setStoreAffiliateUrl] = useState("");
   const [storeCat, setStoreCat] = useState("");
   const [storeDesc, setStoreDesc] = useState("");
   const [storeFeatured, setStoreFeatured] = useState(true);
@@ -227,6 +238,9 @@ export default function AdminDashboardPage() {
       return;
     }
 
+    const finalAffiliateUrl =
+      normalizeUrl(vUrl) || normalizeUrl(selectedStore?.affiliate_url) || "#";
+
     setSaving(true);
     try {
       await addDoc(collection(db, "vouchers"), {
@@ -239,7 +253,7 @@ export default function AdminDashboardPage() {
           vDiscountLabel.trim() || (vType === "code" ? "Gutschein" : "Rabatt"),
         type: vType,
         code: vType === "code" ? vCode.trim().toUpperCase() : "",
-        affiliate_url: vUrl.trim() || "#",
+        affiliate_url: finalAffiliateUrl,
         details: vDetails.trim(),
         valid_until: vValidUntil.trim() || "31. Dezember 2026",
         is_featured: vFeatured,
@@ -273,10 +287,12 @@ export default function AdminDashboardPage() {
     if (!isAdmin || !storeName.trim()) return;
     setSaving(true);
     try {
+      const cleanAffiliateUrl = normalizeUrl(storeAffiliateUrl);
       await addDoc(collection(db, "voucher_stores"), {
         name: storeName.trim(),
         slug: makeSlug(storeName),
         logo_url: storeLogo.trim(),
+        affiliate_url: cleanAffiliateUrl,
         category_slug: storeCat || categories[0]?.slug || "",
         description: storeDesc.trim(),
         is_featured: storeFeatured,
@@ -286,8 +302,9 @@ export default function AdminDashboardPage() {
       });
       setStoreName("");
       setStoreLogo("");
+      setStoreAffiliateUrl("");
       setStoreDesc("");
-      notify("Shop erfolgreich hinzugefügt!");
+      notify("Shop inklusive Affiliate-Link erfolgreich gespeichert!");
       await fetchAllData(currentUser.role);
     } catch (err) {
       console.error(err);
@@ -435,7 +452,9 @@ export default function AdminDashboardPage() {
     const nextRole = userObj.role === "admin" ? "collaborator" : "admin";
     try {
       await updateDoc(doc(db, "admin_users", userObj.id), { role: nextRole });
-      notify(`Rolle geändert zu: ${nextRole === "admin" ? "Admin" : "Collaborator"}`);
+      notify(
+        `Rolle geändert zu: ${nextRole === "admin" ? "Admin" : "Collaborator"}`
+      );
       await fetchAllData(currentUser.role);
     } catch (err) {
       console.error(err);
@@ -701,7 +720,14 @@ export default function AdminDashboardPage() {
                       </label>
                       <select
                         value={vShopSlug}
-                        onChange={(e) => setVShopSlug(e.target.value)}
+                        onChange={(e) => {
+                          const slug = e.target.value;
+                          setVShopSlug(slug);
+                          const found = stores.find((s) => s.slug === slug);
+                          if (found?.affiliate_url && !vUrl.trim()) {
+                            setVUrl(found.affiliate_url);
+                          }
+                        }}
                         className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-white outline-none focus:border-[#ff6b00]"
                       >
                         <option value="">-- Shop aus Liste wählen --</option>
@@ -983,6 +1009,18 @@ export default function AdminDashboardPage() {
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-slate-600 mb-1">
+                    Affiliate-Link (optional)
+                  </label>
+                  <input
+                    type="url"
+                    value={storeAffiliateUrl}
+                    onChange={(e) => setStoreAffiliateUrl(e.target.value)}
+                    placeholder="https://partner-shop.de/?ref=gutschify"
+                    className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl outline-none focus:border-[#ff6b00]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-600 mb-1">
                     Kategorie
                   </label>
                   <select
@@ -1035,15 +1073,20 @@ export default function AdminDashboardPage() {
                       key={s.id}
                       className="py-3 flex items-center justify-between gap-4"
                     >
-                      <div>
+                      <div className="min-w-0">
                         <p className="font-bold text-sm">{s.name}</p>
                         <p className="text-xs text-slate-400">
                           Slug: {s.slug} • Kategorie: {s.category_slug || "—"}
                         </p>
+                        {s.affiliate_url && (
+                          <p className="text-[11px] text-[#ff6b00] truncate mt-0.5">
+                            Affiliate: {s.affiliate_url}
+                          </p>
+                        )}
                       </div>
                       <button
                         onClick={() => handleDelete("voucher_stores", s.id)}
-                        className="text-xs font-bold text-red-500 hover:bg-red-50 px-3 py-1.5 rounded-lg transition"
+                        className="text-xs font-bold text-red-500 hover:bg-red-50 px-3 py-1.5 rounded-lg transition shrink-0"
                       >
                         Löschen
                       </button>
