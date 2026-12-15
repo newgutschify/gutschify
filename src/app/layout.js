@@ -6,9 +6,9 @@ export const metadata = {
   title: 'Gutschify | Günstige Angebote entdecken',
   description: 'Gutscheine & Deals für Deutschland',
   icons: {
-    icon: '/favicon.png',
-    shortcut: '/favicon.png',
-    apple: '/favicon.png',
+    icon: '/favicon.jpeg',
+    shortcut: '/favicon.jpeg',
+    apple: '/favicon.jpeg',
   },
 };
 
